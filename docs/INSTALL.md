@@ -8,7 +8,7 @@ Use 64-bit Windows 10 or 11 with the operating system's built-in .NET 4.x compon
 
 Setup detects [.NET Framework 4.8](https://learn.microsoft.com/en-us/dotnet/framework/install/how-to-determine-which-versions-are-installed) and [Microsoft Edge WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). If either is missing or too old, it downloads the corresponding installer from Microsoft, verifies its Authenticode signature and publisher, then starts it. The WebView2 bootstrapper also needs internet. Windows may request administrator approval. If a restart is required, restart and rerun Setup. Setup cannot repair disabled Windows components or bypass institutional device policies.
 
-The Windows builds are unsigned. Verify the download source and hash before running. If your organisation blocks it, ask IT for deployment assistance. Do not disable security controls. If both runtimes are present you can also [run the standalone Windows app](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.exe). Your encrypted workspace stays on the PC, even when you launch the EXE from a USB drive.
+Windows may show an unknown publisher because the EXEs have no Authenticode signature. [Check the signed GitHub build provenance](SIGNING.md) and hash before running. If your organisation blocks it, ask IT for deployment assistance. Do not disable security controls. If both runtimes are present you can also [run the standalone Windows app](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.exe). Your encrypted workspace stays on the PC, even when you launch the EXE from a USB drive.
 
 ![Revanoid Scholar Windows installer](images/installer.png)
 

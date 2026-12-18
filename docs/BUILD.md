@@ -24,7 +24,7 @@ npm ci --omit=optional --ignore-scripts
 .\build.ps1 -Target Windows
 ```
 
-The output in dist includes the application, setup and a standalone uninstaller. The setup embeds the other two executables. Keep the temporary .build subfolder out of releases. Windows binaries are unsigned.
+The output in dist includes the application, setup and a standalone uninstaller. The setup embeds the other two executables. Keep the temporary .build subfolder out of releases. Locally built binaries have no publisher signature. Official Windows releases use the [verified build workflow](SIGNING.md).
 
 ## Android
 
@@ -55,4 +55,6 @@ foreach ($name in 'Revanoid-Scholar','Revanoid-Scholar-Setup','Revanoid-Scholar-
 
 The Windows app checks loading, capture affinity and preview modules in an isolated profile. Setup stages files and shortcuts in a disposable folder, repeats the operation to test updates, then checks removal. It avoids registry changes and does not install runtimes in test mode. The standalone remover self-test checks startup only.
 
-Also verify clean installation with missing runtimes, upgrades with synthetic data, device file pickers, capture behaviour, touch navigation, offline transfers and rollback in a disposable environment. Never publish project exports, test workspaces, signing material or machine-specific paths.
+On disposable GitHub-hosted Windows VMs, tests/WindowsLifecycle.ps1 runs the installer with explicit acceptance and no automatic launch. It checks installed hashes, three shortcuts, Windows registration, application startup, repeat installation, removal and preservation of a test file. It reports which runtimes were already installed. A successful test on a preconfigured image does not establish clean installation of a missing Microsoft prerequisite.
+
+Also verify missing runtimes, upgrades with synthetic data, device file pickers, capture behaviour, touch navigation, offline transfers and rollback in a disposable environment. Never publish project exports, test workspaces, signing material or machine-specific paths.

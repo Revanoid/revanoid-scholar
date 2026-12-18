@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="74" viewBox="0 0 300 74">
-<title>Download for Android · Signed APK   ·   Android 8+</title>
-<rect width="300" height="74" rx="13" fill="#07695f"/>
-<g fill="none" stroke="#aff8df" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 20v23m-9-9 9 9 9-9M20 45v8h28v-8"/></g>
-<g font-family="Segoe UI, Arial, sans-serif"><text x="65" y="33" font-weight="bold" font-size="18" fill="#fff">Download for Android</text><text x="65" y="54" font-size="14" fill="#d1f2ee">Signed APK   ·   Android 8+</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="274" height="64" viewBox="0 0 274 64" role="img">
+  <title>Download Revanoid Scholar for Android</title>
+  <rect x="0.5" y="0.5" width="273" height="63" rx="9" fill="#ffffff" stroke="#c9ced5"/>
+  <g fill="none" stroke="#16191e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="25" y="18" width="17" height="28" rx="3"/><path d="M31 22h5M32 42h3"/>
+    <path d="M242 25v13m-5-5 5 5 5-5m-13 8h16"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="62" y="30" font-weight="600" font-size="17" fill="#16191e">Android</text>
+    <text x="62" y="46" font-size="12" fill="#475261">Android 8+   ·   APK</text>
+  </g>
 </svg>
