@@ -12,8 +12,8 @@ internal sealed class InstallFiles {
 
     internal InstallFiles(string test){
         folder=test??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs",Name);
-        desktop=test??Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        programs=test??Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+        desktop=test??Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory,Environment.SpecialFolderOption.DoNotVerify);
+        programs=test??Environment.GetFolderPath(Environment.SpecialFolder.Programs,Environment.SpecialFolderOption.DoNotVerify);
         registry=test==null?@"Software\Microsoft\Windows\CurrentVersion\Uninstall\RevanoidScholar":null;
         App=Path.Combine(folder,"Revanoid-Scholar.exe");
         Uninstaller=Path.Combine(folder,"Uninstall.exe");
@@ -23,9 +23,12 @@ internal sealed class InstallFiles {
         dynamic link=shell.CreateShortcut(file);
         if(File.Exists(file)&&!String.Equals((string)link.TargetPath,target,StringComparison.OrdinalIgnoreCase))return;
         if(remove){if(File.Exists(file))File.Delete(file);return;}
+        Directory.CreateDirectory(Path.GetDirectoryName(file));
         link.TargetPath=target;link.WorkingDirectory=Path.GetDirectoryName(target);link.IconLocation=target+",0";link.Description=Name;link.Save();
     }
     private void Check(){
+        if(String.IsNullOrWhiteSpace(desktop)||String.IsNullOrWhiteSpace(programs)||!Path.IsPathRooted(folder))
+            throw new IOException("Windows could not find the user folders for this account.");
         Directory.CreateDirectory(folder);
         if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)throw new IOException("Installation path is redirected.");
         foreach(var file in new[]{App,Uninstaller,Path.Combine(folder,"Setup.exe")}){
@@ -34,7 +37,8 @@ internal sealed class InstallFiles {
             if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0||meta.CompanyName!="Revanoid"||
                !(meta.FileDescription??"").StartsWith(Name,StringComparison.Ordinal))
                 throw new IOException("An unrelated file exists at the installation location.");
-            if(meta.FileMajorPart>1||(meta.FileMajorPart==1&&meta.FileMinorPart>1))
+            if(new Version(meta.FileMajorPart,meta.FileMinorPart,meta.FileBuildPart,meta.FilePrivatePart)>
+               Assembly.GetExecutingAssembly().GetName().Version)
                 throw new IOException("A newer release is installed.");
             using(var lockTest=File.Open(file,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){}
         }
@@ -55,7 +59,7 @@ internal sealed class InstallFiles {
         Link(Path.Combine(programs,"Uninstall "+Name+".lnk"),Uninstaller,false);
         if(registry!=null)using(var key=Registry.CurrentUser.CreateSubKey(registry)){
             key.SetValue("DisplayName",Name);key.SetValue("Publisher","Revanoid");
-            key.SetValue("DisplayVersion","1.1.0");key.SetValue("DisplayIcon",App);
+            key.SetValue("DisplayVersion",Assembly.GetExecutingAssembly().GetName().Version.ToString(3));key.SetValue("DisplayIcon",App);
             key.SetValue("InstallLocation",folder);key.SetValue("UninstallString","\""+Uninstaller+"\"");
             key.SetValue("URLInfoAbout","https://revanoid.com");
             key.SetValue("NoModify",1);key.SetValue("NoRepair",1);

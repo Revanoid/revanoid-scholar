@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyCompany("Revanoid")]
 [assembly:AssemblyProduct("Revanoid Scholar")]
 [assembly:AssemblyCopyright("Revanoid and contributors")]
-[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.1.1.0")]
 internal static class Bootstrap {
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode)]
     static extern bool SetDllDirectory(string dir);
