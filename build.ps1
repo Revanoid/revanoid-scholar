@@ -21,6 +21,8 @@ function Invoke-BuildTool([string]$Tool,[string[]]$Arguments) {
 }
 Invoke-BuildTool (Get-Command node.exe).Source @("$src\tools\stage.cjs",$web)
 if($Target -ne 'Android'){
+    $views=Join-Path $web 'views.js'
+    [IO.File]::WriteAllText($views,[IO.File]::ReadAllText($views).Replace('Revanoid Scholar '+[char]183+' 1.2.0','Revanoid Scholar '+[char]183+' 1.2.1'),$utf)
     $v='1.0.2365.46'
     $zip=Join-Path $out '.build\webview2.zip'
     if(!(Test-Path -LiteralPath $zip)){
@@ -41,8 +43,12 @@ if($Target -ne 'Android'){
     [IO.File]::WriteAllText("$tmp\win.rsp",$rsp,[Text.Encoding]::UTF8)
     Invoke-BuildTool "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @("@$tmp\win.rsp")
     $common=@('/nologo','/optimize+','/platform:x64','/target:winexe','/r:System.Windows.Forms.dll','/r:Microsoft.CSharp.dll',"/win32icon:$src\assets\brand\scholar.ico")
-    Invoke-BuildTool "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" ($common+@("/out:$out\Revanoid-Scholar-Uninstall.exe","$src\installer\InstallFiles.cs","$src\installer\Uninstall.cs"))
-    Invoke-BuildTool "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" ($common+@("/resource:$out\Revanoid-Scholar-Uninstall.exe,Remover","/resource:$out\Revanoid-Scholar.exe,Scholar","/out:$out\Revanoid-Scholar-Setup.exe","/resource:$src\assets\brand\horizontal-logo-background.png,Logo","/resource:$src\docs\TERMS.md,Terms","/resource:$src\docs\PRIVACY.md,Privacy",'/r:System.Drawing.dll',"$src\installer\InstallFiles.cs","$src\installer\Prerequisites.cs","$src\installer\Setup.cs"))
+    $framework="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+    $common+=@('/r:System.Xaml.dll',"/r:$framework\WPF\PresentationFramework.dll","/r:$framework\WPF\PresentationCore.dll","/r:$framework\WPF\WindowsBase.dll",
+        "/resource:$src\assets\brand\primary-logo-background.png,Logo","/resource:$src\assets\brand\scholar.ico,Icon","/resource:$src\installer\Setup.xaml,SetupView")
+    $sources=@("$src\installer\InstallFiles.cs","$src\installer\Prerequisites.cs","$src\installer\SetupWindow.cs","$src\installer\Cover.cs")
+    Invoke-BuildTool "$framework\csc.exe" ($common+@("/out:$out\Revanoid-Scholar-Uninstall.exe","$src\installer\Uninstall.cs")+$sources)
+    Invoke-BuildTool "$framework\csc.exe" ($common+@("/resource:$out\Revanoid-Scholar-Uninstall.exe,Remover","/resource:$out\Revanoid-Scholar.exe,Scholar","/out:$out\Revanoid-Scholar-Setup.exe","/resource:$src\docs\TERMS.md,Terms","/resource:$src\docs\PRIVACY.md,Privacy","$src\installer\Setup.cs")+$sources)
     Get-FileHash "$out\Revanoid-Scholar.exe","$out\Revanoid-Scholar-Setup.exe"
 }
 if($Target -ne 'Windows'){

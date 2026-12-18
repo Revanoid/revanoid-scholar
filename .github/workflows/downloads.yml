@@ -30,3 +30,16 @@ jobs:
           for name in Revanoid-Scholar.exe Revanoid-Scholar-Setup.exe Revanoid-Scholar-Uninstall.exe; do
             gh attestation verify "$name" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/windows.yml" --deny-self-hosted-runners
           done
+
+      - name: Verify the detached release signature
+        if: github.event.release.tag_name == 'v1.2.1' || inputs.tag == 'v1.2.1' || contains(github.event.release.assets.*.name, 'Revanoid-Scholar.sigstore.json')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Revanoid-Scholar.sigstore.json'
+          for file in *.exe *.apk *.AppImage *.dmg SHA256SUMS.txt; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --bundle Revanoid-Scholar.sigstore.json --predicate-type "https://github.com/Revanoid/revanoid-scholar/attestations/release/v1" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-integrity.yml" --deny-self-hosted-runners
+          done

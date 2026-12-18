@@ -1,0 +1,85 @@
+name: Sign a Windows patch release
+on:
+  workflow_dispatch:
+    inputs:
+      windows_run:
+        description: Successful Windows release verification run at this commit
+        type: string
+        required: true
+      baseline:
+        description: Published tag supplying unchanged Mac, Linux and Android files
+        type: string
+        required: true
+      version:
+        description: New patch tag
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+  attestations: write
+  id-token: write
+jobs:
+  sign:
+    name: Verify inputs and sign the release set
+    if: github.repository == 'Revanoid/revanoid-scholar' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RUN: ${{ inputs.windows_run }}
+      BASE: ${{ inputs.baseline }}
+      TAG: ${{ inputs.version }}
+      PREDICATE: https://github.com/Revanoid/revanoid-scholar/attestations/release/v1
+    steps:
+      - name: Check the exact build and previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          [[ "$BASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$TAG" != "$BASE" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" |
+            jq -e --arg sha "$GITHUB_SHA" '.path == ".github/workflows/windows.yml" and .head_sha == $sha and .head_branch == "main" and .conclusion == "success"'
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$BASE" | jq -e '.draft == false and .prerelease == false'
+          mkdir -p files proof
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" --name scholar-windows --dir files
+          gh release download "$BASE" -R "$GITHUB_REPOSITORY" --pattern '*.apk' --pattern '*.dmg' --pattern '*.AppImage' --pattern 'SHA256SUMS.txt' --dir files
+          cd files
+          names=(Revanoid-Scholar-Apple-Silicon.dmg Revanoid-Scholar-Intel.dmg Revanoid-Scholar-Setup.exe Revanoid-Scholar-Uninstall.exe Revanoid-Scholar-x86_64.AppImage Revanoid-Scholar.apk Revanoid-Scholar.exe)
+          test "$(find . -type f | wc -l)" = 8
+          for file in "${names[@]}"; do
+            test -f "$file" && test ! -L "$file"
+            if [[ "$file" == *.exe ]]; then
+              gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/windows.yml" --deny-self-hosted-runners
+            else
+              grep -Fx "$(sha256sum "$file")" SHA256SUMS.txt
+            fi
+          done
+          sha256sum "${names[@]}" > SHA256SUMS.txt
+          cp SHA256SUMS.txt ../proof/
+          jq -n --arg tag "$TAG" --arg run "$RUN" --arg base "$BASE" '{release:$tag,windowsRun:$run,otherPlatformsFrom:$base}' > ../statement.json
+      - name: Sign each file digest and the checksum list with GitHub OIDC
+        id: proof
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: files/*
+          predicate-type: ${{ env.PREDICATE }}
+          predicate-path: statement.json
+          create-storage-record: false
+      - name: Verify every subject in the detached Sigstore bundle
+        env:
+          BUNDLE: ${{ steps.proof.outputs.bundle-path }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp "$BUNDLE" proof/Revanoid-Scholar.sigstore.json
+          for file in files/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --bundle "$BUNDLE" --predicate-type "$PREDICATE" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-integrity.yml" --deny-self-hosted-runners
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scholar-release-proof
+          path: proof/*
+          if-no-files-found: error
+          retention-days: 7
