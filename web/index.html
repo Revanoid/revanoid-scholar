@@ -3,9 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:">
 <title>Revanoid Scholar</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="viewer.css">
+<script defer src="policies.js"></script>
+<script defer src="viewer.js"></script>
 <script defer src="catalog.js"></script>
 <script defer src="model.js"></script>
 <script defer src="app.js"></script>

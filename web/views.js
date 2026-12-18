@@ -85,7 +85,7 @@ function plot(s){
 function recordCard(r){
  const fields=scSchema[r.kind][3];
  return '<details class="record"><summary>'+schIcon(r.kind)+'<span>'+esc(r.title)+'<small>'+esc([r.date||r.year,r.authors||r.category,r.kind===20?countWords(r.draft)+' words':''].filter(Boolean).join(' · '))+'</small></span>'+tag(r.status)+'</summary><div class="inside">'+tools(r)+(r.kind===17?plot(r.series):'')+
- [...fields,['task','Linked task',2],['file','File',7],['extra','Tags and custom fields']].map(([k,label,t])=>!r[k]?'':'<h4>'+esc(label)+'</h4>'+(typeof t==='number'?editLink(byId(r[k])):'<pre>'+esc(r[k])+'</pre>')).join('')+'</div></details>';
+ [...fields,['task','Linked task',2],['file','File',7],['extra','Tags and custom fields']].map(([k,label,t])=>!r[k]?'':'<h4>'+esc(label)+'</h4>'+(t===7&&canView(byId(r[k]))?btn(esc(byId(r[k]).title),'view',r[k],'link'):typeof t==='number'?editLink(byId(r[k])):'<pre>'+esc(r[k])+'</pre>')).join('')+'</div></details>';
 }
 function list(s){
  let html='';
@@ -95,7 +95,7 @@ function list(s){
  }else{
  const rows=items(page).filter(r=>match(r)&&(!state||r.status===state)&&(!phase||phase===r.folder)).sort(recent);
  html='<p>'+rows.length+' of '+items(page).length+' records</p>';
- if(page===7)html+=[...new Set(rows.map(r=>r.folder))].sort().map(folder=>'<details open class="group"><summary>'+schIcon(7)+esc(folder)+'</summary>'+rows.filter(r=>r.folder===folder).map(r=>'<section class="row"><div>'+editLink(r)+'<small>'+Math.ceil(r.bytes.length*0.75/1024)+' KiB</small></div><div class="actions">'+btn('Save copy','exportFile',r.id)+(window.Scholar?btn('Share','share',r.id):'')+btn('Remove','remove',r.id,'danger')+'</div></section>').join('')+'</details>').join('');
+ if(page===7)html+=[...new Set(rows.map(r=>r.folder))].sort().map(folder=>'<details open class="group"><summary>'+schIcon(7)+esc(folder)+'</summary>'+rows.filter(r=>r.folder===folder).map(r=>'<section class="row"><div>'+(canView(r)?btn(esc(r.title),'view',r.id,'link name'):editLink(r))+'<small>'+Math.ceil(r.bytes.length*0.75/1024)+' KiB</small></div><div class="actions">'+(canView(r)?btn('View','view',r.id,'primary')+btn('Edit','edit',r.id):'')+btn('Save copy','exportFile',r.id)+(window.Scholar?btn('Share','share',r.id):'')+btn('Remove','remove',r.id,'danger')+'</div></section>').join('')+'</details>').join('');
  else{
  if(page===4)html+=panel('Budget summary','Allocated '+esc(money(total(4,'planned')))+' · Spent '+esc(money(total(4,'spent')))+' · Task estimates '+esc(money(total(2,'cost'))));
  if(page===20)html+=panel('Writing progress',items(21).map(c=>{const words=rows.filter(r=>r.chapter===c.id).reduce((a,r)=>a+countWords(r.draft),0);return '<p>'+editLink(c)+' · '+words+' / '+esc(c.words||'—')+' words</p>'+meter(words,+c.words)}).join('')||go(21,'Set up chapters →'));
@@ -107,6 +107,6 @@ function list(s){
 }
 function workspace(){
  if(page===10)return viewTitle(title(page),'Each project keeps its own scholar profile, files and schedule.',btn('+ Project','setup','','primary'))+vault.projects.map(x=>panel(x.profile.title,esc(x.profile.name)+' · '+dt(x.profile.target),x===p?tag('Current','ok'):btn('Open','switch',x.id))).join('');
- if(page===11)return viewTitle(title(page),'Manage the current project and this device.')+panel('Profile and project',esc(prof().name)+' · '+esc(prof().title),btn('Edit profile','profile'))+panel('Layout and planning','Rename pages, choose an accent, change phases and hide unused sections.',btn('Personalise','prefs'))+panel('Workspace security','Your passphrase protects all projects on this device. Old backups retain their original passphrase.',btn('Change passphrase','password'))+panel('Revanoid Scholar · 1.0',credit+'<p>Open source under Apache License 2.0.</p>',btn('Licences','license'));
+ if(page===11)return viewTitle(title(page),'Manage the current project and this device.')+panel('Profile and project',esc(prof().name)+' · '+esc(prof().title),btn('Edit profile','profile'))+panel('Layout and planning','Rename pages, choose an accent, change phases and hide unused sections.',btn('Personalise','prefs'))+panel('Workspace security','Your passphrase protects all projects on this device. Old backups retain their original passphrase.',btn('Change passphrase','password'))+panel('Revanoid Scholar · 1.1.0',credit+'<p>Open source under Apache License 2.0.</p>','<div class="actions">'+btn('Terms','terms')+btn('Privacy','privacy')+btn('Licences','license')+'</div>');
  return viewTitle(title(page),'Move a project between devices without a cloud account.')+panel('1. Export this project','<p>The encrypted snapshot includes the profile, records, tasks and imported files. Save it to a USB drive or send the file privately to your other device. Share its passphrase separately.</p>',btn('Export encrypted copy','export','','primary'))+panel('2. Review another copy','<p>Choose a .scholar file. Preview incoming edits and pick which version to keep for each conflict. Unrelated projects open separately.</p>',btn('Import or compare','restore'))+panel('Before syncing','Back up both copies first. To update both devices, export the merged version and import it on the other device.');
 }

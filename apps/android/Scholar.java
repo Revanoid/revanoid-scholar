@@ -13,7 +13,7 @@ import java.util.*;
 
 public final class Scholar extends Activity {
     static final String ROOT="https://app.revanoid.invalid/";
-    static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","catalog.js","style.css","model.js","app.js","views.js","actions.js","licences.js","horizontal-logo-background.png","primary-logo-background.png"));
+    private final Set<String> assets=new HashSet<>();
     WebView view;
     ValueCallback<Uri[]> picker;
     byte[] output;
@@ -21,6 +21,9 @@ public final class Scholar extends Activity {
     public void onCreate(Bundle saved){
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if(Build.VERSION.SDK_INT>=33)setRecentsScreenshotEnabled(false);
+        try{assets.addAll(Arrays.asList(getAssets().list("")));}
+        catch(IOException e){info("Could not read application resources");finish();return;}
         FrameLayout container=new FrameLayout(this);
         view=new WebView(this);container.addView(view);setContentView(container);
         if(Build.VERSION.SDK_INT>=30){
@@ -44,9 +47,12 @@ public final class Scholar extends Activity {
                 String url=request.getUrl().toString();
                 if(url.startsWith(ROOT)){
                     String name=url.substring(ROOT.length());
-                    if(ASSETS.contains(name))try{
-                        String mime=name.endsWith(".png")?"image/png":name.endsWith(".css")?"text/css":name.endsWith(".js")?"application/javascript":"text/html";
-                        return new WebResourceResponse(mime,"UTF-8",getAssets().open(name));
+                    if(assets.contains(name)&&name.matches("[a-zA-Z0-9_.-]+"))try{
+                        String mime=name.endsWith(".png")?"image/png":name.endsWith(".wasm")?"application/wasm":
+                            name.endsWith(".css")?"text/css":(name.endsWith(".js")||name.endsWith(".mjs"))?"application/javascript":"text/html";
+                        Map<String,String> headers=new HashMap<>();
+                        headers.put("Cache-Control","no-store");
+                        return new WebResourceResponse(mime,mime.startsWith("text/")?"UTF-8":null,200,"OK",headers,getAssets().open(name));
                     }catch(IOException ignored){}
                 }
                 return new WebResourceResponse("text/plain","utf-8",403,"Forbidden",null,new ByteArrayInputStream(new byte[0]));

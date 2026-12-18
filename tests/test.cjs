@@ -10,7 +10,7 @@ const fs=require('node:fs');
  const pg=await browser.newPage({viewport:{width:w,height:900},acceptDownloads:true});
  pg.setDefaultTimeout(4500);pg.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
  pg.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,260))});
- await pg.goto(url.pathToFileURL(path.join(__dirname,'index.html')).href);await pg.waitForSelector('[data-a=setup]');
+ await pg.goto(url.pathToFileURL(path.join(process.env.SCHOLAR_WEB||path.join(__dirname,'../dist/web'),'index.html')).href);await pg.waitForSelector('[data-a=setup]');
  return pg;
  };
  const pg=await start(1440);

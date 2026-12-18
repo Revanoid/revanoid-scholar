@@ -75,6 +75,7 @@ async function act(a,id){
  case 'close':modal.close();break;
  case 'reset':navigate(page);break;
  case 'go':navigate(+id);break;
+ case 'view':await viewFile(byId(id));break;
  case 'edit':case 'new':{
  const r=a==='edit'?byId(id):null,k=r?r.kind:+id;
  if(k===2)editTask(r?.id,page===24);else if(k===7)fileForm(r);else editRecord(k,r?.id);break;
@@ -86,11 +87,13 @@ async function act(a,id){
  case 'export':case 'csv':exportData(a==='csv');break;
  case 'exportFile':case 'share':{
  const r=byId(id);form('Release unencrypted copy?','<p class="wide">'+esc(r.title)+' will leave the protected workspace. Only share with recipients and apps you trust.</p>',a==='share'?'Choose app':'Save copy',()=>download(r.title,un64(r.bytes),a==='share'));break;}
- case 'license':form('Licences','<pre class="wide">'+esc(typeof licences==='undefined'?'See LICENSE in the source distribution.':licences)+'</pre>','Done',()=>{});break;
+ case 'license':case 'terms':case 'privacy':{
+ const key=a==='license'?'notices':a;
+ form(({terms:'Terms of use',privacy:'Privacy policy',notices:'Open-source licences'})[key],'<pre class="wide legal">'+esc(policies[key])+'</pre>','Done',()=>{});break;}
  }
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset.id).catch(warn)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu');if(p&&e.ctrlKey&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();search()}});
-window.scholarBack=()=>{if(modal.open){if(!working)modal.close()}else if(document.body.classList.contains('menu'))document.body.classList.remove('menu');else if(page&&p)navigate(0);else return false;return true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu');if(!document.querySelector('#reader')&&p&&e.ctrlKey&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();search()}});
+window.scholarBack=()=>{if(closeViewer())return true;if(modal.open){if(!working)modal.close()}else if(document.body.classList.contains('menu'))document.body.classList.remove('menu');else if(page&&p)navigate(0);else return false;return true};
 setInterval(syncClock,1000);
 connect().then(result=>{box=result;startScreen()}).catch(e=>{root.textContent='Unable to open local storage. '+e.message});

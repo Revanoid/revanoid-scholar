@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyCompany("Revanoid")]
 [assembly:AssemblyProduct("Revanoid Scholar")]
 [assembly:AssemblyCopyright("Revanoid and contributors")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
 internal static class Bootstrap {
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode)]
     static extern bool SetDllDirectory(string dir);
@@ -52,7 +52,17 @@ internal static class Bootstrap {
     }
 }
 sealed class Workspace : Form {
+    [DllImport("user32.dll",SetLastError=true)] static extern bool SetWindowDisplayAffinity(IntPtr window,uint affinity);
+    [DllImport("user32.dll",SetLastError=true)] static extern bool GetWindowDisplayAffinity(IntPtr window,out uint affinity);
     readonly WebView2 browser=new WebView2();
+    bool guarded;
+    protected override void OnHandleCreated(EventArgs e){
+        base.OnHandleCreated(e);
+        uint actual;
+        guarded=(SetWindowDisplayAffinity(Handle,0x11)||SetWindowDisplayAffinity(Handle,1)) &&
+            GetWindowDisplayAffinity(Handle,out actual)&&actual!=0;
+        if(!guarded)Text="Revanoid Scholar  |  Capture protection unavailable";
+    }
     readonly Timer timer=new Timer{Interval=25000};
     const string Home="https://app.revanoid.invalid/index.html";
     internal Workspace(){
@@ -68,6 +78,20 @@ sealed class Workspace : Form {
             await browser.EnsureCoreWebView2Async(env);
             var core=browser.CoreWebView2;
             core.Settings.AreDevToolsEnabled=false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled=false;
+            core.Settings.IsZoomControlEnabled=false;
+            core.Settings.IsPinchZoomEnabled=false;
+            core.Settings.IsSwipeNavigationEnabled=false;
+            core.AddWebResourceRequestedFilter("https://app.revanoid.invalid/*",CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested+=(s,e)=>{
+                var uri=new Uri(e.Request.Uri);
+                string file=uri.AbsolutePath.TrimStart('/');
+                string mime=file.EndsWith(".mjs")||file.EndsWith(".js")?"text/javascript":file.EndsWith(".wasm")?"application/wasm":file.EndsWith(".css")?"text/css":file.EndsWith(".png")?"image/png":"text/html";
+                string asset=Path.Combine(Bootstrap.Runtime,"web",file);
+                if(uri.Host=="app.revanoid.invalid" && System.Text.RegularExpressions.Regex.IsMatch(file,@"^[\w.\-]+$")&&File.Exists(asset)){
+                    e.Response=env.CreateWebResourceResponse(new MemoryStream(File.ReadAllBytes(asset)),200,"OK","Content-Type: "+mime+"\r\nCache-Control: no-store");
+                }else e.Response=env.CreateWebResourceResponse(null,404,"Not Found","");
+            };
             core.Settings.AreDefaultContextMenusEnabled=false;
             core.Settings.IsPasswordAutosaveEnabled=false;
             core.Settings.IsGeneralAutofillEnabled=false;
@@ -91,7 +115,16 @@ sealed class Workspace : Form {
                 try{
                     for(int i=0;i<80;i++){
                         var ready=await core.ExecuteScriptAsync("!!(document.querySelector('[data-a=setup]') && crypto.subtle && db && scholarNames.length===26)");
-                        if(ready=="true"){Environment.ExitCode=0;Close();return;}
+                        if(ready=="true"){
+                            await core.ExecuteScriptAsync("Promise.all([import('./docx.mjs'),import('./pptx.mjs'),import('./pdf.min.mjs'),fetch('docx_parser_bg.wasm').then(x=>WebAssembly.compileStreaming(x))]).then(()=>window.readyModules=true).catch(x=>window.readyModules=String(x))");
+                            for(int n=0;n<80;n++){
+                                var state=await core.ExecuteScriptAsync("window.readyModules||false");
+                                if(state=="true"){Environment.ExitCode=guarded?0:5;Close();return;}
+                                if(state!="false")throw new Exception(state);
+                                await System.Threading.Tasks.Task.Delay(120);
+                            }
+                            throw new TimeoutException("Reader self-test timed out");
+                        }
                         await System.Threading.Tasks.Task.Delay(150);
                     }
                     Bootstrap.Fail(new Exception(await core.ExecuteScriptAsync("document.body.innerText.slice(0,200)")));Close();
