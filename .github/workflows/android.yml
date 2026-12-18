@@ -40,13 +40,22 @@ jobs:
           image='system-images;android-35;google_apis;x86_64'
           sdkmanager --install 'emulator' "$image" >/dev/null
           echo no | avdmanager create avd -n Scholar -k "$image" --device pixel_5
-          emulator -avd Scholar -no-snapshot -no-window -no-boot-anim -no-audio -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 240 adb wait-for-device
-          for i in {1..100}; do
-            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+          emulator -version
+          emulator -accel-check
+          df -h "$HOME"
+          adb start-server
+          echo 'disk.dataPartition.size=2G' >> "$HOME/.android/avd/Scholar.avd/config.ini"
+          log="$RUNNER_TEMP/emulator.log"
+          trap 'tail -80 "$log" || true; adb emu kill || true' EXIT
+          emulator -avd Scholar -no-snapshot -no-window -no-boot-anim -no-audio -no-metrics -gpu swiftshader -memory 2048 -cores 2 >"$log" 2>&1 &
+          pid=$!
+          for i in {1..120}; do
+            kill -0 "$pid" 2>/dev/null || { echo 'Emulator exited during startup'; exit 1; }
+            if [[ "$(timeout 4 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then break; fi
             sleep 2
           done
+          adb devices
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell input keyevent 82
           adb install Revanoid-Scholar.apk
           adb shell am start -W com.revanoid.scholar/.Scholar
