@@ -60,16 +60,37 @@ jobs:
           done
           adb devices
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
-          adb shell input keyevent 82
+          # ADB can report a complete boot while the launcher and WebView are still starting.
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell input keyevent KEYCODE_HOME
           adb install Revanoid-Scholar.apk
-          adb shell am start -W com.revanoid.scholar/.Scholar
-          for i in {1..12}; do
-            adb shell uiautomator dump /sdcard/scholar.xml >/dev/null || true
-            if adb exec-out cat /sdcard/scholar.xml | grep -i 'Create a project' >/dev/null; then
-              echo 'PASS Android first-run screen'
-              exit 0
+          adb shell dumpsys webviewupdate | grep 'Current WebView package' || true
+          pkg=com.revanoid.scholar
+          adb shell am start -W "$pkg/.Scholar"
+          for i in {1..18}; do
+            focus=$(adb shell dumpsys window | grep 'mCurrentFocus=' | head -1 || true)
+            echo "Attempt $i $focus"
+            if [[ "$focus" != *"$pkg"* ]]; then
+              adb shell input keyevent KEYCODE_WAKEUP
+              adb shell wm dismiss-keyguard
+              adb shell am start -W "$pkg/.Scholar"
+              sleep 3
+              continue
+            fi
+            xml="/sdcard/scholar-$i.xml"
+            if timeout 12 adb shell uiautomator dump "$xml" >/dev/null; then
+              adb exec-out cat "$xml" > "$RUNNER_TEMP/scholar.xml"
+              if grep -q 'package="com.revanoid.scholar"' "$RUNNER_TEMP/scholar.xml" && grep -qi 'Create a project' "$RUNNER_TEMP/scholar.xml"; then
+                echo 'PASS Android first-run screen'
+                exit 0
+              fi
             fi
             sleep 2
           done
+          # A synthetic empty emulator contains no user projects. Log only this app's UI elements.
+          if [[ -f "$RUNNER_TEMP/scholar.xml" ]]; then
+            python3 -c "import sys,xml.etree.ElementTree as ET; print([(n.get('class'),n.get('text','')[:70]) for n in ET.parse(sys.argv[1]).iter('node') if n.get('package')=='com.revanoid.scholar'][:35])" "$RUNNER_TEMP/scholar.xml"
+          fi
           adb logcat -b crash -d | tail -40
           exit 1
