@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.revanoid.scholar" android:versionCode="2" android:versionName="1.1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.revanoid.scholar" android:versionCode="3" android:versionName="1.2.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <application android:label="Revanoid Scholar" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/scholar" android:allowBackup="false" android:usesCleartextTraffic="false">
         <activity android:name=".Scholar" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" android:exported="true">

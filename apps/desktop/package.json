@@ -1,0 +1,43 @@
+{
+  "name": "revanoid-scholar",
+  "productName": "Revanoid Scholar",
+  "private": true,
+  "version": "1.2.0",
+  "main": "main.cjs",
+  "description": "Offline research planning and encrypted project transfers",
+  "license": "Apache-2.0",
+  "author": "Revanoid",
+  "homepage": "https://revanoid.com",
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.revanoid.scholar",
+    "asar": true,
+    "npmRebuild": false,
+    "files": ["main.cjs", "client/**", "package.json", "LICENSE", "NOTICE"],
+    "artifactName": "Revanoid-Scholar-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "icon.icns",
+      "target": "dmg",
+      "identity": "-",
+      "notarize": false,
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "Revanoid Scholar",
+      "contents": [
+        {"x": 135, "y": 180},
+        {"x": 405, "y": 180, "type": "link", "path": "/Applications"}
+      ]
+    },
+    "linux": {
+      "category": "Education",
+      "executableName": "revanoid-scholar",
+      "icon": "icon.png",
+      "target": "AppImage"
+    }
+  }
+}

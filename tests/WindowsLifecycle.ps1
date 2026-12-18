@@ -24,7 +24,7 @@ function Invoke-ScholarProgram([string]$Program,[string[]]$Options,[switch]$Chec
     }
 }
 function Test-ScholarInstallation{
-    if((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne '1.1.1'){throw 'Wrong Windows registration'}
+    if((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne '1.2.0'){throw 'Wrong Windows registration'}
     if((Get-FileHash $app).Hash -ne (Get-FileHash "$bin\Revanoid-Scholar.exe").Hash){throw 'Installed application differs'}
     if((Get-FileHash $uninstall).Hash -ne (Get-FileHash "$bin\Revanoid-Scholar-Uninstall.exe").Hash){throw 'Installed uninstaller differs'}
     $shell=New-Object -ComObject WScript.Shell

@@ -7,7 +7,7 @@ using System.Diagnostics;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("Revanoid Scholar Setup")]
 [assembly:AssemblyCompany("Revanoid")]
-[assembly:AssemblyVersion("1.1.1.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
 internal sealed class Setup:Form {
     readonly Color ink=Color.FromArgb(19,39,63),teal=Color.FromArgb(8,109,104);
     readonly ProgressBar progress=new ProgressBar();
@@ -38,7 +38,7 @@ internal sealed class Setup:Form {
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;ClientSize=new Size(630,510);
         using(var stream=Resource("Logo"))using(var img=Image.FromStream(stream))
             Controls.Add(new PictureBox{Image=new Bitmap(img),Location=new Point(30,18),Size=new Size(205,62),SizeMode=PictureBoxSizeMode.Zoom});
-        var version=Line("SCHOLAR     /     1.1.1     /     WINDOWS x64",38,24,9,true);
+        var version=Line("SCHOLAR     /     1.2.0     /     WINDOWS x64",38,24,9,true);
         version.SetBounds(248,38,350,24);
         version.TextAlign=ContentAlignment.TopRight;version.ForeColor=teal;
         bool update=File.Exists(files.App);

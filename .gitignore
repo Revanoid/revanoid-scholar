@@ -18,3 +18,9 @@ node_modules/
 .idea/
 Thumbs.db
 .DS_Store
+*.dmg
+*.AppImage
+apps/desktop/client/
+apps/desktop/LICENSE
+apps/desktop/NOTICE
+apps/desktop/icon.*

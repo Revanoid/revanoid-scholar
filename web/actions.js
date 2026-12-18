@@ -7,6 +7,11 @@ async function download(name,bytes,share=false){
   for(let i=0;i<bytes.length;i+=98304)Scholar.chunk(b64(bytes.subarray(i,i+98304)));
   Scholar.finish();return;
  }
+ if(share){
+  const files=[new File([bytes],name,{type:'application/octet-stream'})];
+  assert(navigator.canShare?.({files}),'This device cannot share this file type. Use Save copy instead.');
+  await navigator.share({files});return;
+ }
  const u=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
  const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
@@ -23,6 +28,16 @@ function fileForm(r){
  await saveProject(project);
  });
 }
+async function encryptedCopy(project,pass){
+ const snapshot=await seal(project,await derive(pass,b64(random(16))));
+ const name='Scholar-'+project.id.slice(0,6)+'-'+today()+'-'+uid().slice(-6)+'.scholar';
+ const bytes=enc.encode(JSON.stringify(snapshot));
+ if(!window.Scholar&&!navigator.share)return download(name,bytes);
+ // A fresh gesture is needed to invoke the share sheet after key derivation.
+ const share=window.Scholar||navigator.canShare?.({files:[new File([bytes],name,{type:'application/octet-stream'})]});
+ form('Encrypted copy ready','<p class="wide">Save the .scholar file or transfer it privately. Send its passphrase separately.</p>'+
+ (share?field('Destination','destination','share',[['share','Share or save to Files'],['save','Download a copy']]):''),'Continue',d=>download(name,bytes,d.destination==='share'));
+}
 async function restore(){
  form('Open encrypted copy',field('Project snapshot (.scholar)','file','','file','required')+field('Snapshot passphrase','pass','','password','required autocomplete="off"'),'Review copy',async d=>{
  assert(d.file.size<=115*1024*1024,'Snapshot exceeds size limit.');
@@ -37,8 +52,11 @@ async function restore(){
  const {edits,conflicts}=compare(existing,project);
  const brief=r=>esc((r.removed?'Remove · ':'')+r.title+' · '+r.modified.slice(0,16).replace('T',' ')+' UTC');
  const describe=r=>'<pre>'+esc(Object.entries(r).filter(([k,v])=>!['bytes','photo','parents','rev','id'].includes(k)&&typeof v==='string').map(([k,v])=>k+' — '+v).join('\n'))+'</pre>';
- form('Review incoming changes',details+'<h3>'+edits.length+' changes · '+conflicts.length+' conflicts</h3>'+edits.map(r=>'<p class="wide">'+(r.removed?'Remove '+esc(existing.items.find(x=>x.id===r.id)?.title||'record'):brief(r))+'</p>').join('')+conflicts.map(({current,incoming})=>'<details class="wide"><summary>Here · '+brief(current)+'</summary>'+describe(current)+'</details><details class="wide"><summary>Incoming · '+brief(incoming)+'</summary>'+describe(incoming)+'</details>'+field(current.title,current.id,'',[['','Choose a version'],['here','Keep this device'],['there','Take incoming']],'required')).join('')+'<p class="wide">Newer local edits are retained. Keep backups before merging. The planner checks links before saving.</p>','Apply changes',async choices=>{
+ form('Review incoming changes',details+'<h3>'+edits.length+' changes · '+conflicts.length+' conflicts</h3>'+edits.map(r=>'<p class="wide">'+(r.removed?'Remove '+esc(existing.items.find(x=>x.id===r.id)?.title||'record'):brief(r))+'</p>').join('')+conflicts.map(({current,incoming})=>'<details class="wide"><summary>Here · '+brief(current)+'</summary>'+describe(current)+'</details><details class="wide"><summary>Incoming · '+brief(incoming)+'</summary>'+describe(incoming)+'</details>'+field(current.title,current.id,'',[['','Choose a version'],['here','Keep this device'],['there','Take incoming']],'required')).join('')+'<p class="wide">Newer local edits are retained. Keep backups before merging. The planner checks links before saving.</p>'+field('Prepare an encrypted return copy with the incoming passphrase','returnCopy','','check'),'Apply changes',async choices=>{
  const merged=merge(existing,project,choices);page=0;await commit({current:existing.id,projects:vault.projects.map(x=>x===existing?merged:x)});
+ if(choices.returnCopy){
+  try{await encryptedCopy(merged,d.pass)}catch{flash('Merge saved locally. Export again to send the return copy.')}
+ }
  });
  });
 }
@@ -50,8 +68,7 @@ function csv(){
 function exportData(csvMode){
  form(csvMode?'Export readable CSV':'Export encrypted project',csvMode?'<p class="wide">This file is unencrypted. Anyone who receives it can read your records.</p>':'<p class="wide">Use a separate backup passphrase. Keep it safe. Lost passwords cannot be recovered.</p>'+passFields(),'Export',async d=>{
  if(csvMode)return csv();assert(d.pass===d.again,'The passphrases differ.');
- const snapshot=await seal(p,await derive(d.pass,b64(random(16))));
- await download('Scholar-'+p.id.slice(0,6)+'-'+today()+'.scholar',enc.encode(JSON.stringify(snapshot)));
+ await encryptedCopy(p,d.pass);
  });
 }
 function search(){
@@ -93,7 +110,7 @@ async function act(a,id){
  }
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset.id).catch(warn)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu');if(!document.querySelector('#reader')&&p&&e.ctrlKey&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();search()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu');if(!document.querySelector('#reader')&&p&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();search()}});
 window.scholarBack=()=>{if(closeViewer())return true;if(modal.open){if(!working)modal.close()}else if(document.body.classList.contains('menu'))document.body.classList.remove('menu');else if(page&&p)navigate(0);else return false;return true};
 setInterval(syncClock,1000);
 connect().then(result=>{box=result;startScreen()}).catch(e=>{root.textContent='Unable to open local storage. '+e.message});

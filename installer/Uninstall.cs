@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Reflection;
 [assembly:AssemblyTitle("Revanoid Scholar Uninstaller")]
 [assembly:AssemblyCompany("Revanoid")]
-[assembly:AssemblyVersion("1.1.1.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
 internal static class RemoveScholar {
     [STAThread] static int Main(string[] args){
         const string label="Uninstall Revanoid Scholar";

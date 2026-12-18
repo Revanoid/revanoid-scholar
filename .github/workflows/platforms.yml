@@ -1,0 +1,79 @@
+name: Desktop packages
+on:
+  push:
+    branches: [main]
+    paths: ['apps/desktop/**', 'web/**', 'tools/stage.cjs', 'assets/brand/**', 'package*.json', '.github/workflows/platforms.yml', 'docs/PRIVACY.md', 'docs/TERMS.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    name: Package and launch ${{ matrix.name }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, name: Apple-Silicon, arch: arm64}
+          - {os: macos-15-intel, name: Intel, arch: x64}
+          - {os: ubuntu-22.04, name: Linux, arch: x64}
+    runs-on: ${{ matrix.os }}
+    env:
+      ARCH: ${{ matrix.arch }}
+      PLATFORM: ${{ matrix.name }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Stage the shared client
+        run: |
+          npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+          npm --prefix apps/desktop ci --ignore-scripts --no-audit --no-fund
+          node tools/stage.cjs apps/desktop/client
+          cp LICENSE NOTICE apps/desktop/
+          cp assets/brand/icon-512.png apps/desktop/icon.png
+          mkdir -p release
+      - name: Build and smoke test the mounted disk image
+        if: runner.os == 'macOS'
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          mkdir icon.iconset
+          for n in 16 32 128 256 512; do
+            sips -z "$n" "$n" ../../assets/brand/icon-1024.png --out "icon.iconset/icon_${n}x${n}.png"
+            sips -z "$((2*n))" "$((2*n))" ../../assets/brand/icon-1024.png --out "icon.iconset/icon_${n}x${n}@2x.png"
+          done
+          iconutil -c icns icon.iconset
+          node_modules/.bin/electron-builder --mac dmg "--$ARCH" --publish never
+          image="dist/Revanoid-Scholar-$ARCH.dmg"
+          mount="$RUNNER_TEMP/scholar-mnt"
+          mkdir -p "$mount"
+          hdiutil attach "$image" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" || true' EXIT
+          app="$mount/Revanoid Scholar.app"
+          codesign --verify --deep "$app"
+          "$app/Contents/MacOS/Revanoid Scholar" --self-test
+          cp "$image" "../../release/Revanoid-Scholar-$PLATFORM.dmg"
+      - name: Build and smoke test the AppImage payload
+        if: runner.os == 'Linux'
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          node_modules/.bin/electron-builder --linux AppImage --x64 --publish never
+          image=dist/Revanoid-Scholar-x64.AppImage
+          chmod +x "$image"
+          "$image" --appimage-extract >/dev/null
+          xvfb-run -a ./squashfs-root/AppRun --self-test
+          cp "$image" ../../release/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scholar-${{ matrix.name }}
+          path: release/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 5
