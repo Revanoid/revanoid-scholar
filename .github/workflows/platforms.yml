@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           node_modules/.bin/electron-builder --linux AppImage --x64 --publish never
-          image=dist/Revanoid-Scholar-x64.AppImage
+          image=dist/Revanoid-Scholar-x86_64.AppImage
           chmod +x "$image"
           "$image" --appimage-extract >/dev/null
           xvfb-run -a ./squashfs-root/AppRun --self-test

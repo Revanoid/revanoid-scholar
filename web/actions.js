@@ -32,7 +32,7 @@ async function encryptedCopy(project,pass){
  const snapshot=await seal(project,await derive(pass,b64(random(16))));
  const name='Scholar-'+project.id.slice(0,6)+'-'+today()+'-'+uid().slice(-6)+'.scholar';
  const bytes=enc.encode(JSON.stringify(snapshot));
- if(!window.Scholar&&!navigator.share)return download(name,bytes);
+ if(!window.Scholar&&!(document.querySelector('link[rel=manifest]')&&navigator.share))return download(name,bytes);
  // A fresh gesture is needed to invoke the share sheet after key derivation.
  const share=window.Scholar||navigator.canShare?.({files:[new File([bytes],name,{type:'application/octet-stream'})]});
  form('Encrypted copy ready','<p class="wide">Save the .scholar file or transfer it privately. Send its passphrase separately.</p>'+
