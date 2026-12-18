@@ -1,10 +1,20 @@
-# Make it yours
+# Set up your workspace
+
+On iPhone or iPad, [install the web app](INSTALL.md#iphone-and-ipad) first and wait for **Ready offline**. Use the same Home Screen icon each time.
 
 1. Choose **Create a project**. Set your display name, optional photo, registration number, programme, supervisor, research question, project dates and currency. Choose a strong passphrase and keep it safe. There is no reset service.
 2. Open **Settings → Personalise** to choose your phases, accent, word target, week start, menu names and visible sections. **Projects** adds and switches independent projects within the same locked workspace.
 3. Create tasks in **Checklist**. Use **Milestones** for important dates. Set prerequisites and mark confirmed dates. Changes update the overview, weekly agenda, deadline table and Gantt chart. The finish calculation keeps the original task duration and starts dependent work the day after its latest prerequisite. It uses calendar days and excludes resource levelling. A forecast is a planning estimate.
 4. Link papers, methods, experiments, observations, datasets, figures and decisions to tasks and files. Compare studies in **Literature review**, manage reference keys and insert citations such as `[@example]` into drafts. Review earlier saved drafts and track chapter word counts. Check citations and requirements yourself.
 5. Use **Sync & backup** before changing device or removing the app. Export each project individually, transfer its encrypted `.scholar` file to a trusted device, then import it there. Inspect the changes, resolve any conflicts, and transfer the merged copy back. Both sides should have backups first.
+
+## Sync between devices
+
+Use **Restore encrypted project** on a new installation. After setup, use **Sync & backup → Import or compare**. Choose the .scholar file you exported, enter its passphrase and select **Review copy**. Each project has its own ID. Independently created projects remain separate, even if they have the same title.
+
+Review the count of edits, removals and conflicts. Expand **Here** and **Incoming** for details. Select the version to keep for every conflict. To make a round trip, select **Prepare an encrypted return copy with the incoming passphrase** and apply the changes. Transfer the new file back and review it on the first device. Only enable this option if the owner of that passphrase is allowed to read the merged project. If the save or share dialog is cancelled, use Export to prepare another copy.
+
+On devices with a share sheet, select Files or another approved destination. Some browsers only provide a download. Store the file privately. Anyone with its passphrase can read it. The app transfers the selected project, including imported attachments. It does not monitor directories, upload changes in the background or copy external datasets referenced by path.
 
 ## Data and privacy
 

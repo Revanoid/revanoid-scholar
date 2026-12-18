@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.2.0 · 18 December 2026
+
+- Added macOS disk images for Apple Silicon and Intel, a Linux x86-64 AppImage and an installable web app for iPhone and iPad.
+- Brought all 26 sections to the new platforms, including offline file previews, research records, configurable deadlines and thesis drafts.
+- Added an optional encrypted return copy after resolving incoming changes. Existing Revanoid-1 files remain readable.
+- Added a touch-friendly browser share option where supported and a download fallback.
+- Added packaged desktop tests, offline Chromium and WebKit tests, an iPhone Safari simulator check and release checksum verification.
+
 ## 1.1.1 · 18 December 2026
 
 - Windows releases now include a signed GitHub build provenance record for the application, setup and removal tool. See the [code signing policy](docs/SIGNING.md).

@@ -3,44 +3,50 @@
 </p>
 
 <h1 align="center">Revanoid Scholar</h1>
-<p align="center">An offline research workspace for Windows and Android.</p>
-
+<p align="center">An encrypted, offline workspace for research planning, evidence and thesis writing.</p>
 <p align="center">
-  <a href="https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Setup.exe"><img src="docs/images/windows.svg" width="260" alt="Download the Windows installer"></a>
-  &nbsp;
-  <a href="https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.apk"><img src="docs/images/android.svg" width="260" alt="Download the Android APK"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Revanoid/revanoid-scholar/releases/latest">All downloads</a> &nbsp; · &nbsp;
-  <a href="docs/INSTALL.md">Installation</a> &nbsp; · &nbsp;
+  <a href="https://revanoid.github.io/revanoid-scholar/"><strong>Open the web app</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/Revanoid/revanoid-scholar/releases/latest">Latest release</a> &nbsp; · &nbsp;
   <a href="docs/GUIDE.md">User guide</a> &nbsp; · &nbsp;
   <a href="docs/SIGNING.md">Verify a download</a>
 </p>
 
 ---
 
-Revanoid Scholar keeps your research schedule, sources, evidence and thesis drafts in one encrypted workspace. Work without an account or an internet connection. Move a project between devices when you choose.
+Scholar brings your reading list, experiments, deadlines and drafts into one project. Work on a desktop, review evidence on a phone and bring edits back with an encrypted file. It’s free to use, with no account or subscription.
 
-### Research workflow
+## Install Scholar
 
-**Plan** — Set milestones and dependencies, see their effect on deadlines and review the week’s work.
+| Platform | Get the app | Getting started |
+| --- | --- | --- |
+| **Windows** | [Download Setup](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Setup.exe) | Windows 10 or 11, x64. Setup checks Microsoft prerequisites. |
+| **macOS** | [Apple Silicon](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Apple-Silicon.dmg) · [Intel](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Intel.dmg) | Open the DMG and drag Scholar to Applications. |
+| **Linux** | [Download AppImage](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-x86_64.AppImage) | x86-64 desktop. Allow the file to run as a program. |
+| **Android** | [Download signed APK](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.apk) | Android 8 or later with an up-to-date WebView. |
+| **iPhone & iPad** | [Open in Safari](https://revanoid.github.io/revanoid-scholar/) | Share → Add to Home Screen. Launch from the icon and wait for **Ready offline**. |
 
-**Investigate** — Compare papers, connect findings to source material and record how you collected and analysed data.
-
-**Write** — Organise chapters, insert citations, review earlier drafts and track supervisor feedback through submission.
-
-### Installation
-
-[Windows setup](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Setup.exe) checks for Microsoft prerequisites and downloads them if needed. For Android, open the [signed APK](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.apk) and follow the device prompts. Back up existing projects before updating.
+**Before installing** · The Mac apps have ad hoc signatures and lack Apple notarization. The Windows builds have signed GitHub provenance and lack a trusted publisher certificate. If device policy blocks installation, use the [web app](https://revanoid.github.io/revanoid-scholar/) where permitted. [Installation and updates](docs/INSTALL.md)
 
 [Standalone Windows app](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.exe) &nbsp; · &nbsp; [Windows uninstaller](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Uninstall.exe) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/SHA256SUMS.txt)
 
-### Trust and privacy
+## Research workflow
 
-GitHub signs the build provenance of Windows releases starting with 1.1.1. The executables do not yet have a trusted Windows publisher certificate. See the [code signing policy](docs/SIGNING.md) for verification instructions.
+| Stage | What you can do |
+| --- | --- |
+| Plan | Set milestones, connect dependencies and see how a delay affects the Gantt chart and weekly agenda. |
+| Review | Compare papers, manage citations and link claims to files, sources and committee feedback. |
+| Investigate | Record methods, test conditions, observations, analyses, figures and tables. |
+| Write and submit | Draft chapters with citations, revisit revisions and track supervisor comments through final submission. |
 
-Your projects stay on your devices. Transfer an encrypted copy, review changes and resolve conflicting edits before merging. Keep your passphrase safe. Revanoid cannot recover it.
+Personalise all 26 sections in **Settings**. Adapt the starter schedule or define your own phases, deadlines, profile and project details.
+
+## Encrypted sync
+
+1. In **Sync & backup**, export your project as a `.scholar` file. Transfer the file privately and keep its passphrase separate.
+2. On the other device, choose **Restore encrypted project** or **Import or compare**. Review incoming changes and choose a version for each conflict.
+3. When merging, select **Prepare an encrypted return copy**. Import that file on the first device to bring both copies up to date.
+
+You control each transfer. Scholar has no background sync service. Keep a separate encrypted backup of each project, especially before updating, removing an app or clearing browser storage. Revanoid cannot recover a lost passphrase.
 
 [Privacy](docs/PRIVACY.md) &nbsp; · &nbsp; [Terms](docs/TERMS.md) &nbsp; · &nbsp; [Security](SECURITY.md) &nbsp; · &nbsp; [Release notes](CHANGELOG.md)
 

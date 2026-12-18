@@ -1,6 +1,30 @@
 # Install Revanoid Scholar
 
-Download the latest [Windows installer](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Setup.exe) or [Android APK](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.apk). The source archives are for developers.
+Choose a [ready-to-run download](../README.md#install-scholar) or open the [web app](https://revanoid.github.io/revanoid-scholar/). Before updating, export each project and test your backup. Close Scholar before replacing a desktop app. Keep the application profile on the device.
+
+## iPhone and iPad
+
+1. Open [Scholar](https://revanoid.github.io/revanoid-scholar/) in a current Safari browser while online.
+2. Use **Share → Add to Home Screen**. Enable **Open as Web App** if offered, then tap **Add**. See [Apple’s instructions](https://support.apple.com/en-in/guide/iphone/iphea86e5236/ios).
+3. Launch from the Home Screen while connected and wait for **Ready offline**. Create or restore the project there. A Safari tab may have a separate workspace.
+4. Keep an encrypted copy in Files or on another trusted device. Storage pressure, removing a Home Screen app or clearing website data can erase local projects. To update the cached program, reconnect, open it, then close all Scholar windows and reopen.
+
+## macOS
+
+Use **About This Mac** to check whether the computer has an Apple chip or Intel processor. Choose the matching DMG. Verify the checksum, open the disk image, drag Scholar into Applications, then eject the image. Launch Scholar from Applications. The app contains its own runtime. The two architectures were tested on macOS 15.
+
+The builds are ad hoc signed without a Developer ID or Apple notarization. Gatekeeper or institutional policy may prevent launch. Keep system protections enabled. Use the web app where permitted. To uninstall, back up, quit and move Scholar from Applications to Trash. The user profile is separate.
+
+## Linux
+
+Download the x86-64 AppImage to a local folder on a compatible Linux desktop. Check its hash, then run these commands in that folder.
+
+```sh
+chmod +x Revanoid-Scholar-x86_64.AppImage
+./Revanoid-Scholar-x86_64.AppImage
+```
+
+The runtime may require FUSE. For hosts without FUSE, try `./Revanoid-Scholar-x86_64.AppImage --appimage-extract-and-run`. The Chromium sandbox must be supported. Do not disable it. If policy prevents use, choose the web app. To remove the program, back up, quit and delete the AppImage. This leaves the user profile in place.
 
 ## Windows
 
@@ -23,6 +47,8 @@ Compare your downloaded file with [SHA256SUMS.txt](https://github.com/Revanoid/r
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\Revanoid-Scholar-Setup.exe
 ```
+
+For macOS, run `shasum -a 256` followed by the DMG filename. On Linux run `sha256sum Revanoid-Scholar-x86_64.AppImage`. Compare every character with the checksum for the same version and architecture.
 
 ## Back up before removal
 

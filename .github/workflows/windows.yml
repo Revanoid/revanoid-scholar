@@ -2,7 +2,7 @@ name: Windows release verification
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**.md', 'apps/pwa/**', 'apps/desktop/**', 'tools/stage-pwa.cjs', 'tests/pwa.cjs', '.github/workflows/pwa.yml', '.github/workflows/ios.yml', 'tests/ios*']
+    paths-ignore: ['docs/**', '**.md', 'apps/pwa/**', 'apps/desktop/**', 'tools/stage-pwa.cjs', 'tests/pwa.cjs', '.github/workflows/pwa.yml', '.github/workflows/ios.yml', 'tests/ios*', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:

@@ -20,6 +20,12 @@ Confirm that the repository and workflow match the command. Substitute the app o
 
 Official APKs use the project's Android application signing key. Android enforces update signature continuity. The certificate fingerprint is recorded in [SECURITY.md](../SECURITY.md). Keys remain outside the public repository and Windows build workflow.
 
+## macOS, Linux and the web
+
+Mac apps use ad hoc signatures, which do not authenticate the publisher. They have no Apple notarization. Linux AppImages have release checksums. Verify downloads against the matching release and review the [build workflow](../.github/workflows/platforms.yml). A checksum detects a mismatch and cannot establish publisher identity by itself.
+
+Use only the [official HTTPS site](https://revanoid.github.io/revanoid-scholar/) for the hosted app. The worker checks each asset against its build manifest before a new offline cache becomes active. This checks file consistency within a deployment. It does not protect against compromise of the origin.
+
 ## Release responsibility
 
 The [Revanoid account](https://github.com/Revanoid) maintains the project and approves public releases. Contributions go through maintainer review. The signing workflow accepts releases from the main branch of this repository. It does not expose private signing material to proposed changes.
