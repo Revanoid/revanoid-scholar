@@ -39,14 +39,16 @@ jobs:
           fi
           image='system-images;android-35;google_apis;x86_64'
           sdkmanager --install 'emulator' "$image" >/dev/null
-          echo no | avdmanager create avd -n Scholar -k "$image" --device pixel_5
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/scholar-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n Scholar -k "$image" --device pixel_5 -p "$ANDROID_AVD_HOME/Scholar.avd"
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libx11-6 libxcomposite1 libxi6 libxrender1 libnss3 libxkbcommon0 libasound2t64 libxcb-cursor0
           emulator -version
           emulator -accel-check
           df -h "$HOME"
           adb start-server
-          echo 'disk.dataPartition.size=2G' >> "$HOME/.android/avd/Scholar.avd/config.ini"
+          emulator -list-avds
           log="$RUNNER_TEMP/emulator.log"
           trap 'tail -80 "$log" || true; adb emu kill || true' EXIT
           emulator -avd Scholar -no-snapshot -no-window -no-boot-anim -no-audio -no-metrics -gpu swiftshader -memory 2048 -cores 2 >"$log" 2>&1 &
