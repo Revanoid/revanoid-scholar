@@ -1,5 +1,17 @@
 # Code signing policy
 
+## Release signatures
+
+Version 1.2.1 includes a [detached Sigstore bundle](https://github.com/Revanoid/revanoid-scholar/releases/download/v1.2.1/Revanoid-Scholar.sigstore.json) that covers the Windows downloads, both Mac builds, Linux AppImage, Android APK and SHA256SUMS.txt. The [release workflow](../.github/workflows/release-integrity.yml) checks the tested Windows build and verifies the other downloads against the previous release. A GitHub Actions workflow identity signs a statement containing each SHA-256 digest, the tag and the origin of the files. This signature verifies the release set. Windows checks Authenticode separately.
+
+Download the file and its bundle from the same release. With the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify), run this in the download directory.
+
+```sh
+gh attestation verify Revanoid-Scholar-Setup.exe --repo Revanoid/revanoid-scholar --bundle Revanoid-Scholar.sigstore.json --predicate-type https://github.com/Revanoid/revanoid-scholar/attestations/release/v1 --signer-workflow Revanoid/revanoid-scholar/.github/workflows/release-integrity.yml --deny-self-hosted-runners
+```
+
+Replace the installer filename to check another file. A mismatch is a reason to stop. The bundle is verification data. It does not need to be installed or added to any certificate store.
+
 ## Windows downloads
 
 From version 1.1.1, GitHub Actions builds the Windows app, installer and uninstaller from the public repository. The [release workflow](../.github/workflows/windows.yml) tests the same three files on separate Windows Server 2022 and 2025 virtual machines. Both jobs must pass before GitHub can issue a signed build provenance attestation. The release uses those exact files.

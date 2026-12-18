@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.2.1 · 18 December 2026
+
+- Windows setup, update and removal now use a scalable interface, an illustrated cover and per-component status. Setup shows progress during installation and keeps the legal documents inside the same window.
+- The Windows application, installer and uninstaller share the same product name and version. GitHub verifies their build provenance.
+- The signed release bundle covers all seven downloads and the checksum list. The Windows builds still lack a trusted Authenticode publisher certificate.
+- macOS, Linux and Android downloads remain byte-for-byte identical to 1.2.0. The installed web app is unchanged.
+
 ## 1.2.0 · 18 December 2026
 
 - Added macOS disk images for Apple Silicon and Intel, a Linux x86-64 AppImage and an installable web app for iPhone and iPad.

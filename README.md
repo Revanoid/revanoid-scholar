@@ -8,7 +8,7 @@
   <a href="https://revanoid.github.io/revanoid-scholar/"><strong>Open the web app</strong></a> &nbsp; · &nbsp;
   <a href="https://github.com/Revanoid/revanoid-scholar/releases/latest">Latest release</a> &nbsp; · &nbsp;
   <a href="docs/GUIDE.md">User guide</a> &nbsp; · &nbsp;
-  <a href="docs/SIGNING.md">Verify a download</a>
+  <a href="docs/SIGNING.md">Code signing policy</a>
 </p>
 
 ---
@@ -25,9 +25,11 @@ Scholar brings your reading list, experiments, deadlines and drafts into one pro
 | **Android** | [Download signed APK](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.apk) | Android 8 or later with an up-to-date WebView. |
 | **iPhone & iPad** | [Open in Safari](https://revanoid.github.io/revanoid-scholar/) | Share → Add to Home Screen. Launch from the icon and wait for **Ready offline**. |
 
+**Windows installation options** · Prefer a browser-managed installation? Open [Scholar](https://revanoid.github.io/revanoid-scholar/) in Microsoft Edge and use the install icon. The web app keeps a separate local workspace. Move projects using encrypted sync.
+
 **Before installing** · The Mac apps have ad hoc signatures and lack Apple notarization. The Windows builds have signed GitHub provenance and lack a trusted publisher certificate. If device policy blocks installation, use the [web app](https://revanoid.github.io/revanoid-scholar/) where permitted. [Installation and updates](docs/INSTALL.md)
 
-[Standalone Windows app](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.exe) &nbsp; · &nbsp; [Windows uninstaller](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Uninstall.exe) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/SHA256SUMS.txt)
+[Signed release bundle](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.sigstore.json) &nbsp; · &nbsp; [Verification instructions](docs/SIGNING.md) &nbsp; · &nbsp; [Standalone Windows app](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar.exe) &nbsp; · &nbsp; [Windows uninstaller](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/Revanoid-Scholar-Uninstall.exe) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/SHA256SUMS.txt)
 
 ## Research workflow
 

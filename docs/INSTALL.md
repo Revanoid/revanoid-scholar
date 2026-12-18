@@ -28,7 +28,9 @@ The runtime may require FUSE. For hosts without FUSE, try `./Revanoid-Scholar-x8
 
 ## Windows
 
-Use 64-bit Windows 10 or 11 with the operating system's built-in .NET 4.x components intact. Open **Revanoid-Scholar-Setup.exe**, review the terms and privacy policy, and select **Install and launch**. If you already have an installed copy, close it and select **Update and launch**. The per-user installer creates desktop and Start menu shortcuts and a Windows Installed apps entry.
+For a browser-managed installation, open [Scholar](https://revanoid.github.io/revanoid-scholar/) in Microsoft Edge and use its install icon or [Edge’s app menu](https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge). Wait for **Ready offline**. The web app and Windows EXE have separate storage. Back up each project before switching and use [encrypted sync](GUIDE.md#sync-between-devices) to move it.
+
+For the native installer, use 64-bit Windows 10 or 11 with the operating system's built-in .NET 4.x components intact. Open **Revanoid-Scholar-Setup.exe**, review the terms and privacy policy, and select **Install and launch**. If you already have an installed copy, close it and select **Update and launch**. The per-user installer creates desktop and Start menu shortcuts and a Windows Installed apps entry.
 
 Setup detects [.NET Framework 4.8](https://learn.microsoft.com/en-us/dotnet/framework/install/how-to-determine-which-versions-are-installed) and [Microsoft Edge WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). If either is missing or too old, it downloads the corresponding installer from Microsoft, verifies its Authenticode signature and publisher, then starts it. The WebView2 bootstrapper also needs internet. Windows may request administrator approval. If a restart is required, restart and rerun Setup. Setup cannot repair disabled Windows components or bypass institutional device policies.
 
@@ -42,7 +44,7 @@ Download the signed APK to an Android 8 or newer device with an up-to-date Andro
 
 ## Verify downloads
 
-Compare your downloaded file with [SHA256SUMS.txt](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/SHA256SUMS.txt). In PowerShell, run this in the folder containing the installer.
+For 1.2.1, [verify the signed release bundle](SIGNING.md#release-signatures) with the GitHub CLI. To check the checksum manually, compare your downloaded file with [SHA256SUMS.txt](https://github.com/Revanoid/revanoid-scholar/releases/latest/download/SHA256SUMS.txt). In PowerShell, run this in the folder containing the installer.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\Revanoid-Scholar-Setup.exe

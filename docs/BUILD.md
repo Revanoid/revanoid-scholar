@@ -44,6 +44,10 @@ cp assets/brand/icon-512.png apps/desktop/icon.png
 
 Follow the platform steps in [desktop packaging](../.github/workflows/platforms.yml) for icon conversion, electron-builder and the packaged self-test. The workflow mounts both Mac disk images, verifies code signatures and tests each app in an isolated profile. The Linux test extracts the AppImage and launches its payload with Xvfb and the sandbox enabled.
 
+## Windows patch releases
+
+After the Windows verification workflow succeeds, run [Sign a Windows patch release](../.github/workflows/release-integrity.yml) from the same main commit. Supply the successful Windows run number shown in the URL (run ID), the prior release tag for the unchanged Mac, Android and Linux downloads, and the new release tag. Publish only the matching seven files, checksum list and detached bundle after verification. This workflow is for patches where all other platforms remain unchanged.
+
 ## Windows and Android prerequisites
 
 Use Windows x64, Windows PowerShell 5.1, .NET Framework 4.8 with csc.exe, and Node.js 22.13+ with npm. Run from the repository root. Dependencies are pinned in package-lock.json. The Windows build downloads the pinned Microsoft WebView2 SDK from NuGet and checks its SHA-256 before extraction.
@@ -82,7 +86,7 @@ foreach ($name in 'Revanoid-Scholar','Revanoid-Scholar-Setup','Revanoid-Scholar-
 }
 ```
 
-The Windows app checks loading, capture affinity and preview modules in an isolated profile. Setup stages files and shortcuts in a disposable folder, repeats the operation to test updates, then checks removal. It avoids registry changes and does not install runtimes in test mode. The standalone remover self-test checks startup only.
+The Windows app checks loading, capture affinity and preview modules in an isolated profile. Setup stages files and shortcuts in a disposable folder, repeats the operation to test updates, then checks removal. It avoids registry changes and does not install runtimes in test mode. The standalone remover self-test loads and checks the removal window without uninstalling an existing application. The setup and removal interfaces use Windows Presentation Foundation from the system .NET Framework. The setup self-test also opens both policy documents in an invisible window.
 
 On disposable GitHub-hosted Windows VMs, tests/WindowsLifecycle.ps1 runs the installer with explicit acceptance and no automatic launch. It checks installed hashes, three shortcuts, Windows registration, application startup, repeat installation, removal and preservation of a test file. It reports which runtimes were already installed. A successful test on a preconfigured image does not establish clean installation of a missing Microsoft prerequisite.
 
